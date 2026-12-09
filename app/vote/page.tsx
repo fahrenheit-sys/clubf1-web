@@ -60,7 +60,7 @@ export default async function VotePage(
         </a>
 
         <p style={{ fontSize: 12, color: '#8A7185', marginTop: 40, letterSpacing: '0.04em' }}>
-          The Grandstand @ Hakoah Paddington · Opening April 2027
+          The Grandstand @ Hakoah Paddington · Opening Q2 2027
         </p>
       </div>
     </main>
