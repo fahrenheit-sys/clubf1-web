@@ -65,11 +65,16 @@ function hashPhone(p?: string): string | undefined {
 async function sendMetaLead(args: {
   email?: string; phone?: string; firstName?: string; lastName?: string
   pixelId: string; capiToken: string; eventId?: string
+  ip?: string; userAgent?: string; fbp?: string; fbc?: string
 }): Promise<void> {
   const user_data: Record<string, unknown> = {}
   const em = hashNorm(args.email); if (em) user_data.em = [em]
   const ph = hashPhone(args.phone); if (ph) user_data.ph = [ph]
   const fn = hashNorm(args.firstName); if (fn) user_data.fn = [fn]
+  if (args.ip) user_data.client_ip_address = args.ip
+  if (args.userAgent) user_data.client_user_agent = args.userAgent
+  if (args.fbp) user_data.fbp = args.fbp
+  if (args.fbc) user_data.fbc = args.fbc
   const ln = hashNorm(args.lastName); if (ln) user_data.ln = [ln]
 
   const payload: Record<string, unknown> = {
@@ -229,12 +234,19 @@ export async function POST(req: NextRequest) {
       },
     })
 
-    // Meta CAPI — best-effort, non-blocking
+    // Meta CAPI. Same event ID as the browser Lead so Meta counts one signup,
+    // and awaited so the serverless function isn't frozen before it sends.
     const pixelId = process.env.NEXT_PUBLIC_META_PIXEL_ID
     const capiToken = process.env.META_CAPI_TOKEN
     if (pixelId && capiToken) {
-      sendMetaLead({ email: email.trim(), phone: phone.trim(), firstName: firstName.trim(), lastName: lastName?.trim(), pixelId, capiToken })
-        .catch(err => console.error('Meta CAPI error', err))
+      const eventId = typeof payload.eventId === 'string' && payload.eventId.length <= 64 ? payload.eventId : undefined
+      await sendMetaLead({
+        email: email.trim(), phone: phone.trim(), firstName: firstName.trim(), lastName: lastName?.trim(), pixelId, capiToken, eventId,
+        ip: req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || undefined,
+        userAgent: req.headers.get('user-agent') || undefined,
+        fbp: req.cookies.get('_fbp')?.value,
+        fbc: req.cookies.get('_fbc')?.value,
+      }).catch(err => console.error('Meta CAPI error', err))
     }
 
     return NextResponse.json({ ok: true })
