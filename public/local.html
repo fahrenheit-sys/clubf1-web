@@ -367,6 +367,12 @@ const F1T=(()=>{const K='f1_attr';
   }catch{return()=>({});}
 })();
 </script>
+<!-- Vercel Web Analytics: cookieless visitor counts. The query string is removed so no ad or contact IDs are stored. -->
+<script>
+window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments);};
+window.va('beforeSend',function(e){return Object.assign({},e,{url:e.url.split('?')[0]});});
+</script>
+<script defer src="/_vercel/insights/script.js"></script>
 </head>
 <body>
 
